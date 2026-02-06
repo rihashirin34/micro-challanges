@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daily Micro-Challenges</title>
+    <meta name="description" content="Boost your day with 30-second AI-generated micro-challenges.">
+    <style>
+        /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --tertiary: #FFE66D;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+            --glass: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --radius: 20px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #FF8787;
+                --secondary: #48E5C2;
+                --tertiary: #FFD93D;
+                --dark: #F7F9FC;
+                --light: #1A1A2E;
+                --glass: rgba(26, 26, 46, 0.95);
+                --glass-border: rgba(255, 255, 255, 0.05);
+                --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- LAYOUT CONTAINER --- */
+        #app {
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            opacity: 0.6;
+            margin-bottom: 2rem;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-weight: 900;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+            transition: var(--transition);
+            opacity: 0.7;
+        }
+
+        .nav-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* --- VIEWS --- */
+        .view {
+            flex: 1;
+            padding: 20px;
+            display: none;
+            /* Hidden by default */
+            flex-direction: column;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- LANDING PAGE --- */
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .category-card {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .category-card:hover,
+        .category-card:active {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .cat-icon {
+            font-size: 2rem;
+        }
+
+        .cat-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .cat-info span {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* --- CHALLENGE PAGE --- */
+        .challenge-container {
+            text-align: center;
+            margin: auto 0;
+            position: relative;
+        }
+
+        .challenge-text {
+            font-size: 1.6rem;
+            font-weight: 700;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 3rem;
+
+            /* Card Styling */
+            background: var(--light);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            line-height: 1.4;
+        }
+
+        /* Timer Circle */
+        .timer-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+        }
+
+        .timer-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: rgba(0, 0, 0, 0.1);
+            stroke-width: 8;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--dark);
+            color: var(--dark);
+            margin-top: 10px;
+        }
+
+        /* --- COMPLETION & PROFILE --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .streak-display {
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--tertiary);
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+            margin: 1rem 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* --- CONFETTI (Simple CSS implementation) --- */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            animation: fall linear forwards;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(600px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app">
+        <nav>
+            <div class="nav-brand">Micro-Challenges</div>
+            <button class="nav-btn" onclick="app.showProfile()">👤</button>
+        </nav>
+
+        <!-- LANDING PAGE -->
+        <div id="view-landing" class="view active">
+            <h1>Hello there! 👋</h1>
+            <p>Ready to spark your day? Pick a category to get your AI-generated micro-challenge.</p>
+
+            <div class="category-grid">
+                <div class="category-card" onclick="app.startChallenge('Mental')">
+                    <span class="cat-icon">🧠</span>
+                    <div class="cat-info">
+                        <h3>Mental</h3>
+                        <span>Focus, Memory, Logic</span>
+                    </div>
+                </div>
+                <div class="category-card" onclick="app.startChallenge('Physical')">
+                    <span class="cat-icon">💪</span>
+                    <div class="cat-info">
+                        <h3>Physical</h3>
+                        <span>Stretch, Move, Breathe</span>
+                    </div>
+                </div>
+                <div class="category-card" onclick="app.startChallenge('Creative')">
+                    <span class="cat-icon">🎨</span>
+                    <div class="cat-info">
+                        <h3>Creative</h3>
+                        <span>Write, Draw, Imagine</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHALLENGE PAGE -->
+        <div id="view-challenge" class="view">
+            <div class="subtitle" id="challenge-category">Category</div>
+
+            <div class="challenge-container">
+                <div id="challenge-text" class="challenge-text">Generating...</div>
+
+                <div class="timer-wrapper">
+                    <svg class="timer-svg">
+                        <circle class="timer-circle-bg" cx="75" cy="75" r="70"></circle>
+                        <circle id="timer-progress" class="timer-circle-progress" cx="75" cy="75" r="70"></circle>
+                    </svg>
+                    <div id="timer-display" class="timer-text">45</div>
+                </div>
+            </div>
+
+            <button id="btn-complete" class="btn" onclick="app.completeChallenge()">I Did It!</button>
+            <button class="btn btn-outline" onclick="app.showLanding()">Cancel</button>
+        </div>
+
+        <!-- COMPLETION PAGE -->
+        <div id="view-completion" class="view" style="text-align: center; justify-content: center;">
+            <h1 style="color: var(--secondary)">Awesome! 🎉</h1>
+            <p>Challenge Complete!</p>
+
+            <div class="streak-display">🔥 <span id="streak-count">0</span></div>
+            <p>Day Streak</p>
+
+            <div style="margin-top: 2rem;">
+                <button class="btn" onclick="app.showLanding()">Next Challenge</button>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="view-profile" class="view">
+            <h2>Your Progress</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div id="stat-total" class="stat-val">0</div>
+                    <div class="stat-label">Total Done</div>
+                </div>
+                <div class="stat-card">
+                    <div id="stat-streak" class="stat-val">0</div>
+                    <div class="stat-label">Best Streak</div>
+                </div>
+            </div>
+
+            <h3>Recent History</h3>
+            <div id="history-list" style="overflow-y: auto; flex: 1; margin-top: 10px;">
+                <!-- History items will be injected here -->
+                <p style="opacity: 0.5; font-style: italic;">No challenges yet.</p>
+            </div>
+
+            <button class="btn btn-outline" style="margin-top: 20px;" onclick="app.showLanding()">Back Home</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SIMULATED AI ENGINE
+         * A library of templates to generate "infinite" variations.
+         */
+        const AI_Engine = {
+            templates: {
+                Mental: [
+                    "Count backwards from 100 by 7s.",
+                    "Name 5 cities that start with the letter '{L}'.",
+                    "Visualize your perfect day in detail for 30 seconds.",
+                    "Memorize these 4 words: Apple, Train, Sunset, {W}. Close eyes.",
+                    "Do a quick body scan meditation.",
+                    "List 3 things you are grateful for right now.",
+                    "Solve this: If you have 3 apples and take away 2, how many do you have?"
+                ],
+                Physical: [
+                    "Do {N} jumping jacks right now!",
+                    "Hold a plank for 30 seconds.",
+                    "Stretch your arms above your head and breathe deeply.",
+                    "Do {N} squats with perfect form.",
+                    "Stand on one leg for 30 seconds (switch halfway).",
+                    "Touch your toes and hold for 10 seconds.",
+                    "Roll your shoulders backwards 10 times."
+                ],
+                Creative: [
+                    "Doodle a {O} without lifting your pen.",
+                    "Write a haiku about a {O}.",
+                    "Come up with 3 new uses for a {O}.",
+                    "Hum your favorite song but change the tempo.",
+                    "Invent a new name for a color between blue and green.",
+                    "Describe the taste of water to an alien.",
+                    "Draw your emotion right now using only circles."
+                ]
+            },
+            vars: {
+                L: ['A', 'B', 'M', 'S', 'P', 'C'],
+                W: ['Guitar', 'Velvet', 'Whisper', 'Neon', 'Bubble'],
+                N: [10, 15, 20, 5],
+                O: ['spoon', 'cloud', 'shoe', 'banana', 'lamp', 'cat']
+            },
+            generate(category) {
+                const templates = this.templates[category];
+                let text = templates[Math.floor(Math.random() * templates.length)];
+
+                // Replace variables like {N}
+                return text.replace(/\{([A-Z])\}/g, (_, key) => {
+                    const options = this.vars[key] || [];
+                    return options[Math.floor(Math.random() * options.length)];
+                });
+            }
+        };
+
+        /**
+         * APP LOGIC
+         */
+        const app = {
+            state: {
+                streak: 0,
+                totalCompleted: 0,
+                lastCompletedDate: null,
+                history: [],
+                currentChallenge: null
+            },
+            timerInterval: null,
+
+            init() {
+                this.loadState();
+                // Check streak integrity (reset if missed a day)
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+                if (this.state.lastCompletedDate &&
+                    this.state.lastCompletedDate !== today &&
+                    this.state.lastCompletedDate !== yesterday) {
+                    // Streak broken
+                    this.state.streak = 0;
+                    this.saveState();
+                }
+            },
+
+            loadState() {
+                const saved = localStorage.getItem('microChallengesApp');
+                if (saved) {
+                    this.state = JSON.parse(saved);
+                }
+            },
+
+            saveState() {
+                localStorage.setItem('microChallengesApp', JSON.stringify(this.state));
+            },
+
+            showView(viewId) {
+                document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+                document.getElementById('view-' + viewId).classList.add('active');
+            },
+
+            showLanding() {
+                this.showView('landing');
+                this.stopTimer();
+            },
+
+            showProfile() {
+                document.getElementById('stat-total').innerText = this.state.totalCompleted;
+                document.getElementById('stat-streak').innerText = this.state.streak;
+
+                const list = document.getElementById('history-list');
+                list.innerHTML = '';
+
+                this.state.history.slice().reverse().forEach(item => {
+                    const div = document.createElement('div');
+                    div.style.padding = '10px';
+                    div.style.borderBottom = '1px solid rgba(0,0,0,0.05)';
+                    div.innerHTML = `<strong>${item.category}</strong>: ${item.text} <br><span style="font-size:0.8em; opacity:0.5">${new Date(item.date).toLocaleDateString()}</span>`;
+                    list.appendChild(div);
+                });
+
+                if (this.state.history.length === 0) list.innerHTML = '<p style="opacity: 0.5; font-style: italic;">No challenges yet.</p>';
+
+                this.showView('profile');
+            },
+
+            startChallenge(category) {
+                const challenge = AI_Engine.generate(category);
+                this.state.currentChallenge = { text: challenge, category: category };
+
+                document.getElementById('challenge-category').innerText = category.toUpperCase();
+                const textEl = document.getElementById('challenge-text');
+                textEl.innerText = '';
+
+                this.showView('challenge');
+
+                // Typewriter effect
+                let i = 0;
+                const type = () => {
+                    if (i <= challenge.length) {
+                        textEl.textContent = challenge.substring(0, i);
+                        i++;
+                        setTimeout(type, 30);
+                    } else {
+                        this.startTimer(45); // default 45s
+                    }
+                };
+                type();
+            },
+
+            startTimer(seconds) {
+                this.stopTimer();
+                let timeLeft = seconds;
+                const total = seconds;
+                const display = document.getElementById('timer-display');
+                const progress = document.getElementById('timer-progress');
+                const circumference = 440; // 2 * pi * 70
+
+                display.innerText = timeLeft;
+                progress.style.strokeDashoffset = 0;
+
+                this.timerInterval = setInterval(() => {
+                    timeLeft--;
+                    display.innerText = timeLeft;
+
+                    const offset = circumference - (timeLeft / total) * circumference;
+                    progress.style.strokeDashoffset = offset;
+
+                    if (timeLeft <= 0) {
+                        this.stopTimer();
+                        display.innerText = "Done!";
+                    }
+                }, 1000);
+            },
+
+            stopTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+            },
+
+            completeChallenge() {
+                this.stopTimer();
+                this.confetti();
+
+                const today = new Date().toDateString();
+
+                // Update Stats
+                if (this.state.lastCompletedDate !== today) {
+                    this.state.streak++;
+                    this.state.lastCompletedDate = today;
+                }
+                this.state.totalCompleted++;
+
+                // Add to history
+                this.state.history.push({
+                    ...this.state.currentChallenge,
+                    date: new Date().toISOString()
+                });
+
+                // Keep history manageable
+                if (this.state.history.length > 50) this.state.history.shift();
+
+                this.saveState();
+
+                document.getElementById('streak-count').innerText = this.state.streak;
+                this.showView('completion');
+            },
+
+            confetti() {
+                const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF8787'];
+                for (let i = 0; i < 50; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'confetti';
+                    div.style.left = Math.random() * 100 + '%';
+                    div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    div.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                    document.body.appendChild(div);
+
+                    setTimeout(() => div.remove(), 3000);
+                }
+            }
+        };
+
+        // Start App
+        app.init();
+
+    </script>
+</body>
+
+</html>
